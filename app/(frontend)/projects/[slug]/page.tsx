@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { ViewTransition } from 'react'
 
 import { CodeHeading } from '@/components/code-heading'
 import { ArrowLink, GithubLink } from '@/components/primitives'
@@ -57,9 +58,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <Badge key={t}>{t}</Badge>
               ))}
             </div>
-            <CodeHeading as="h1" className="mt-6 text-[48px] md:text-[64px]">
-              {project.name}
-            </CodeHeading>
+            <ViewTransition name={`project-title-${project.slug}`} share="title-morph" default="none">
+              <CodeHeading as="h1" className="mt-6 w-fit text-[48px] md:text-[64px]">
+                {project.name}
+              </CodeHeading>
+            </ViewTransition>
             <p className="mt-4 max-w-[480px] font-mono text-base text-foreground/80">{project.description}</p>
             <div className="mt-10 flex items-center justify-between gap-6 lg:mt-auto">
               {project.liveUrl ? <ArrowLink href={project.liveUrl}>View Project</ArrowLink> : null}

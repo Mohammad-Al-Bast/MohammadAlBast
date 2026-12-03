@@ -80,6 +80,13 @@ export async function getLatestProjects(count = 3): Promise<Project[]> {
   return [...featured, ...rest]
 }
 
+/** Projects in any of the given categories (for a service page); no categories means the latest projects. */
+export async function getProjectsByCategories(categories: readonly string[], limit = 3): Promise<Project[]> {
+  if (categories.length === 0) return getLatestProjects(limit)
+  if (!cmsEnabled) return placeholderProjects.filter((p) => categories.includes(p.category)).slice(0, limit)
+  return find({ category: { in: [...categories] } }, limit)
+}
+
 export async function getProject(slug: string): Promise<Project | null> {
   if (!cmsEnabled) return placeholderProjects.find((p) => p.slug === slug) ?? null
   const [project] = await find({ slug: { equals: slug } }, 1)

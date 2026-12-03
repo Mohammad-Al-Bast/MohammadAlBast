@@ -24,6 +24,17 @@ export function ContactProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(0)
 
   const openContact = useCallback((t?: string) => {
+    // On a page with the form inline (/contact), go to that form instead of stacking a dialog on top of it.
+    const inline = document.querySelector<HTMLElement>('[data-contact-inline]')
+    if (inline) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const select = inline.querySelector<HTMLSelectElement>('select[name="type"]')
+      if (t && select) select.value = t
+      // the form's own fields, not the hidden inputs React adds for the server action or the honeypot
+      inline.querySelector<HTMLElement>('[id$="-name"]')?.focus({ preventScroll: true })
+      inline.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      return
+    }
     setType(t)
     setSession((s) => s + 1)
     setOpen(true)

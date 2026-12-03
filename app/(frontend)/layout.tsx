@@ -6,6 +6,10 @@ import { seo, site } from '@/components/portfolio/data'
 import { fontVariables } from '@/lib/fonts'
 import { siteUrl } from '@/lib/seo'
 import { CTA } from '@/components/portfolio/cta'
+import { HideOnPaths } from '@/components/portfolio/hide-on-paths'
+import { PageTransition } from '@/components/motion/page-transition'
+import { PointerEffects } from '@/components/motion/pointer-effects'
+import { RevealObserver } from '@/components/motion/reveal-observer'
 import { RouteFocus } from '@/components/portfolio/route-focus'
 import { SiteFooter } from '@/components/portfolio/site-footer'
 import { SiteNav } from '@/components/portfolio/site-nav'
@@ -35,7 +39,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`dark ${fontVariables} bg-background`}>
+    // data-scroll-behavior lets Next turn the CSS smooth scrolling off while it scrolls a new page into place;
+    // without it, multi-section pages opened from the nav (e.g. /services) landed on their last section.
+    <html lang="en" data-scroll-behavior="smooth" className={`dark ${fontVariables} bg-background`}>
       <body className="overflow-x-clip">
         <a
           href="#main"
@@ -44,11 +50,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <RouteFocus />
+        <PointerEffects />
+        <RevealObserver />
         <ContactProvider>
           <SiteNav />
           <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-            <CTA />
+            <PageTransition>{children}</PageTransition>
+            {/* the contact page already holds the form, so it skips the closing "let's talk" banner */}
+            <HideOnPaths paths={['/contact']}>
+              <CTA />
+            </HideOnPaths>
           </main>
           <SiteFooter />
         </ContactProvider>

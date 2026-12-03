@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { CurrentYear } from './current-year'
-import { legalLinks, navLinks, site } from './data'
+import { footerLinks, legalLinks, site } from './data'
 import { SocialLinks } from './social-links'
 
 export function SiteFooter() {
@@ -11,7 +11,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-8 gap-y-4 sm:flex sm:flex-wrap">
-              {navLinks.map((l) => (
+              {footerLinks.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="font-mono text-base text-primary hover:opacity-80">
                     {l.label}

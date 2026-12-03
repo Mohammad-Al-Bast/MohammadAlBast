@@ -20,6 +20,8 @@ The design source is the Figma file "Hamada's portfolio (Copy)", Page 1.
 - `app/(frontend)/page.tsx` — home
 - `app/(frontend)/projects/page.tsx` — project listing with category tabs (URL-synced `?category=`)
 - `app/(frontend)/projects/[slug]/page.tsx` — project detail template (static params from Payload)
+- `app/(frontend)/about/page.tsx` (copy in `aboutPage` + `about`; publishes the shared Person node as ProfilePage) and `app/(frontend)/contact/page.tsx` (copy in `contactPage`; the contact form inline, and the layout's closing CTA banner is hidden there via `HideOnPaths`)
+- `app/(frontend)/services/page.tsx` — services overview; `services/[slug]/page.tsx` — one page per service (static params from `services.items` in `data.ts`, unknown slugs 404, own share image). Service copy, SEO titles, deliverables and per-service FAQ live on each `services.items` entry; shared labels and the process steps in `servicesPage`. `components/portfolio/service-card.tsx` is shared by the home carousel and `/services`; helpers in `lib/services.ts`
 - `app/(payload)/` — Payload admin (`/admin`) and REST/GraphQL API (`/api`); generated boilerplate, do not edit by hand
 - `payload.config.ts`, `payload/collections/` (Projects, Media, Users), `payload/migrations/` — CMS schema. After schema changes run `pnpm generate:types` and `pnpm migrate:create <name>`
 - `lib/projects.ts` — the only place pages read projects from; falls back to `data.ts` placeholders when `DATABASE_URL` is unset
@@ -59,8 +61,9 @@ The shadcn registry is not reachable from every environment; if `shadcn add` fai
 - Use Tailwind utility classes; avoid inline styles except where CSS masking requires it (`BrandGlyph`)
 - Never put `background-clip:text` / transparent fill on headings globally — it kills colored spans inside headings
 - New brand SVG icons go in `public/logos/` and are rendered via `BrandGlyph`
-- Nav links are `/#id`; section ids (`expertise`, `services`, `portfolio`, `about`, `contact`) must match `navLinks` in `data.ts`
+- Nav links (`navLinks` in `data.ts`) point to a home section (`/#id`) or a page (SERVICES → `/services`, PORTFOLIO → `/projects`, ABOUT ME → `/about`; the footer adds CONTACT → `/contact` via `footerLinks`); each has a `section` id that must match a home section id (`expertise`, `services`, `portfolio`, `about`) for scroll-spy, and `pages` paths where it shows as active
 - All page content (copy, images, links) lives in `components/portfolio/data.ts` — edit there, not in JSX; projects live in Payload
 - Do not name past employers in site copy. Name a client only where they agreed to it (their own case study or testimonial); case studies in Payload are named after the client's site
-- Every contact CTA opens the contact dialog; don't add raw `mailto:` buttons
+- Motion (styles at the end of `globals.css`, components in `components/motion/`): `.reveal` / `.reveal-group` fade content up when it scrolls into view (timed, played by `RevealObserver` in the layout; don't put them on hairline `gap-px bg-border` grids' children, use `.reveal` on the grid itself), `data-spotlight` gives a dark card the cursor glow, `data-magnetic` the button pull (`ArrowButton` and `ContactArrowButton` have it), `CountUp` animates stats, `PageTransition` in the layout fades between pages, and project titles share a `ViewTransition` name (`project-title-<slug>`) between cards and the project page. Reveals use `transform`, so hover movement uses Tailwind's `translate-*` / `scale-*`. Everything must stay off under `prefers-reduced-motion`, and never hide above-the-fold content waiting to animate
+- The nav's Contact button links to `/contact`. Every other contact CTA button opens the contact dialog (the `/contact` page is the one place the form sits inline; there `openContact` scrolls to and focuses that form instead of opening the dialog); don't add raw `mailto:` buttons
 - `main` auto-deploys to production on Vercel; work on a branch and merge only when ready to ship

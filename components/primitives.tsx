@@ -26,6 +26,7 @@ export function ArrowButton({
   return (
     <Link
       href={href}
+      data-magnetic
       className={cn(
         buttonVariants({ variant, size: 'default' }),
         'justify-between gap-4 pr-1 pl-5',
