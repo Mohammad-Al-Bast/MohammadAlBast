@@ -15,6 +15,8 @@ const r2Host = (() => {
 })()
 
 const nextConfig: NextConfig = {
+  // Don't advertise the stack. withPayload honours this and skips its own "Next.js, Payload" header too.
+  poweredByHeader: false,
   // Next resizes images to the size each screen needs and serves AVIF/WebP instead of the original PNG/JPEG.
   images: {
     formats: ['image/avif', 'image/webp'],

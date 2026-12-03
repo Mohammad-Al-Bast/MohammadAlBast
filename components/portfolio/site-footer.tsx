@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { CurrentYear } from './current-year'
 import { legalLinks, navLinks, site } from './data'
 import { SocialLinks } from './social-links'
 
@@ -41,7 +42,9 @@ export function SiteFooter() {
         />
 
         <div className="mt-8 flex flex-col-reverse gap-4 font-sans text-sm text-foreground/75 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} Mohammad Al Bast. All Rights Reserved.</p>
+          <p>
+            © <CurrentYear buildYear={new Date().getFullYear()} /> {site.name}. All Rights Reserved.
+          </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {legalLinks.map((l) => (
               <li key={l.label}>

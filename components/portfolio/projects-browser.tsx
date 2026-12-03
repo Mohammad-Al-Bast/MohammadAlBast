@@ -13,14 +13,22 @@ import { ProjectRow } from './project-row'
 const ALL = 'all'
 const PARAM = 'category'
 
-/** The selected category lives in the URL (?category=react) so filtered views can be shared. */
-function useCategoryParam() {
+/** Categories that have at least one project, in the order of `projectCategories`; empty ones get no tab. */
+function usedCategories(projects: Project[]): string[] {
+  return projectCategories.filter((c) => projects.some((p) => p.category === c))
+}
+
+/**
+ * The selected category lives in the URL (?category=react) so filtered views can be shared.
+ * A category with no projects (or an unknown one) falls back to All.
+ */
+function useCategoryParam(categories: string[]) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   const raw = searchParams.get(PARAM)
-  const match = projectCategories.find((c) => c.toLowerCase() === raw?.toLowerCase())
+  const match = categories.find((c) => c.toLowerCase() === raw?.toLowerCase())
   const value: string = match ?? ALL
 
   const setValue = (next: string) => {
@@ -97,14 +105,16 @@ function ProjectList({ projects }: { projects: Project[] }) {
 
 function ProjectTabs({
   projects,
+  categories,
   value,
   onValueChange,
 }: {
   projects: Project[]
+  categories: string[]
   value: string
   onValueChange?: (value: string) => void
 }) {
-  const tabs = [{ value: ALL, label: 'All' }, ...projectCategories.map((c) => ({ value: c as string, label: c as string }))]
+  const tabs = [{ value: ALL, label: 'All' }, ...categories.map((c) => ({ value: c, label: c }))]
 
   return (
     <Tabs value={value} onValueChange={(v) => onValueChange?.(String(v))} className="mt-10 gap-8 md:mt-12">
@@ -129,8 +139,9 @@ function ProjectTabs({
 }
 
 export function ProjectsBrowser({ projects }: { projects: Project[] }) {
-  const [value, setValue] = useCategoryParam()
-  return <ProjectTabs projects={projects} value={value} onValueChange={setValue} />
+  const categories = usedCategories(projects)
+  const [value, setValue] = useCategoryParam(categories)
+  return <ProjectTabs projects={projects} categories={categories} value={value} onValueChange={setValue} />
 }
 
 /**
@@ -138,5 +149,5 @@ export function ProjectsBrowser({ projects }: { projects: Project[] }) {
  * during prerendering, so without this the static HTML (what crawlers and no-JS visitors get) had no projects.
  */
 export function ProjectsBrowserFallback({ projects }: { projects: Project[] }) {
-  return <ProjectTabs projects={projects} value={ALL} />
+  return <ProjectTabs projects={projects} categories={usedCategories(projects)} value={ALL} />
 }
