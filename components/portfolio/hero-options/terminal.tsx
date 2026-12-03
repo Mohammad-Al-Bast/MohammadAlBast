@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { about, contact, services, site, stack } from '@/components/portfolio/data'
 import { useContact } from '@/components/portfolio/contact-dialog'
+import { serviceName } from '@/lib/services'
 import { HeroPanel } from './panel'
 import { logOutput, nowOutput, statusOutput, type TerminalProject } from './terminal-commands'
 
@@ -82,9 +83,10 @@ function respond(cmd: string, openContact: () => void, projects: TerminalProject
     case 'services':
       return services.items.map((s) => (
         <span key={s.number}>
-          <span className="text-foreground/50">{s.number}</span> {s.titleBefore}
-          {s.highlight}
-          {s.titleAfter}
+          <span className="text-foreground/50">{s.number}</span>{' '}
+          <Link href={`/services/${s.slug}`} className="underline-offset-4 hover:text-primary hover:underline">
+            {serviceName(s)}
+          </Link>
           {'\n'}
         </span>
       ))

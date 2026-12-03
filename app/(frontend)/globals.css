@@ -186,3 +186,121 @@
     animation: none;
   }
 }
+
+/* ---------- Motion ----------
+ * Everything below is decoration: nothing is hidden or moved for visitors who ask for reduced motion,
+ * and browsers without a feature simply show the page as it is. */
+
+/* Scroll reveals: .reveal fades an element up when it comes into view; .reveal-group does it to each child,
+ * one after another. RevealObserver (components/motion/reveal-observer.tsx) sets data-reveal-ready on <html>
+ * and data-revealed on each element as it enters, plus --reveal-delay for the stagger. Without JS, or with
+ * reduced motion, data-reveal-ready is never set and everything simply shows. Anything already on screen at
+ * load is marked revealed first, so it never disappears. Uses `transform`/`opacity` transitions, so hover
+ * movement on the same element must use the separate `translate` / `scale` properties (Tailwind v4's do). */
+[data-reveal-ready] .reveal:not([data-revealed]),
+[data-reveal-ready] .reveal-group > :not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(48px);
+}
+[data-reveal-ready] .reveal,
+[data-reveal-ready] .reveal-group > * {
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    /* keeps the cards' own hover lift (this rule replaces their transition list) */
+    translate 300ms ease-out;
+}
+
+/* Cursor glow: a soft mint light follows the pointer across [data-spotlight] cards.
+ * PointerEffects sets --mx / --my; mouse and trackpad only. */
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-spotlight]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--primary) 12%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  [data-spotlight]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Magnetic buttons: PointerEffects nudges [data-magnetic] a few pixels toward the pointer. */
+[data-magnetic] {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition:
+    translate 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+
+/* Nav links: a mint underline grows from the left on hover and stays under the current page. */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-underline:hover::after,
+.nav-underline[aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* Page transitions (React <ViewTransition>, see components/motion/page-transition.tsx):
+ * the old page fades out quickly, the new one fades up into place. */
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+::view-transition-old(.page-out) {
+  animation: vt-fade-out 150ms ease-in both;
+}
+::view-transition-new(.page-in) {
+  animation: vt-fade-up 300ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+/* a project title moving from its card into the project page heading */
+::view-transition-group(.title-morph) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-underline::after {
+    transition: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

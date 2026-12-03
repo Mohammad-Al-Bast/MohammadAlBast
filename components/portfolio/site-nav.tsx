@@ -6,36 +6,37 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
 
 import { Logo } from '@/components/logo'
-import { ContactButton } from './contact-trigger'
+import { ButtonLink } from '@/components/primitives'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { navLinks } from './data'
 
-/** Highlights the nav item whose section is in view (home) or the portfolio item on /projects. */
+/** Highlights the nav item whose section is in view (home) or whose pages are open (`pages` in navLinks). */
 function useActiveHref() {
   const pathname = usePathname()
   const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => {
-    if (pathname.startsWith('/projects')) {
-      setActive('/#portfolio')
+    const onPage = navLinks.find((l) => l.pages.some((p) => pathname === p || pathname.startsWith(`${p}/`)))
+    if (onPage) {
+      setActive(onPage.href)
       return
     }
     if (pathname !== '/') {
       setActive(null)
       return
     }
-    const ids = navLinks.map((l) => l.href.split('#')[1])
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting)
-        if (visible.length) setActive(`/#${visible[0].target.id}`)
+        const link = visible.length ? navLinks.find((l) => l.section === visible[0].target.id) : undefined
+        if (link) setActive(link.href)
       },
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    ids.forEach((id) => {
-      const el = document.getElementById(id)
+    navLinks.forEach(({ section }) => {
+      const el = document.getElementById(section)
       if (el) observer.observe(el)
     })
     return () => observer.disconnect()
@@ -46,6 +47,7 @@ function useActiveHref() {
 
 export function SiteNav() {
   const active = useActiveHref()
+  const onContact = usePathname() === '/contact'
   // the section a menu link is heading to; closing the menu would otherwise send focus back to its trigger
   const menuTarget = useRef<string | null>(null)
 
@@ -63,7 +65,7 @@ export function SiteNav() {
                 href={link.href}
                 aria-current={active === link.href ? 'true' : undefined}
                 className={cn(
-                  'font-mono text-sm transition-colors hover:text-primary',
+                  'nav-underline font-mono text-sm transition-colors hover:text-primary',
                   active === link.href ? 'text-primary' : 'text-foreground',
                 )}
               >
@@ -73,9 +75,15 @@ export function SiteNav() {
           ))}
         </ul>
 
-        <ContactButton variant="outline-light" className="hidden md:inline-flex">
+        {/* a page link, unlike the other contact buttons, which open the dialog */}
+        <ButtonLink
+          href="/contact"
+          variant="outline-light"
+          aria-current={onContact ? 'page' : undefined}
+          className="hidden md:inline-flex"
+        >
           Contact
-        </ContactButton>
+        </ButtonLink>
 
         <Sheet>
           <SheetTrigger
@@ -120,7 +128,15 @@ export function SiteNav() {
               ))}
             </ul>
             <SheetClose
-              render={<ContactButton variant="outline-light" size="lg" className="mt-6 w-full" />}
+              render={
+                <ButtonLink
+                  href="/contact"
+                  variant="outline-light"
+                  size="lg"
+                  aria-current={onContact ? 'page' : undefined}
+                  className="mt-6 w-full"
+                />
+              }
             >
               Contact
             </SheetClose>

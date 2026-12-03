@@ -17,23 +17,25 @@ const errorText = 'font-mono text-xs text-destructive'
 
 function Field({
   name,
+  idPrefix,
   text,
   error,
   children,
 }: {
   name: ContactField
+  idPrefix: string
   text: string
   error?: string
   children: React.ReactNode
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`contact-${name}`} className={label}>
+      <label htmlFor={`${idPrefix}-${name}`} className={label}>
         {text}
       </label>
       {children}
       {error && (
-        <p id={`contact-${name}-error`} className={errorText}>
+        <p id={`${idPrefix}-${name}-error`} className={errorText}>
           {error}
         </p>
       )}
@@ -41,7 +43,16 @@ function Field({
   )
 }
 
-export function ContactForm({ defaultType, onDone }: { defaultType?: string; onDone?: () => void }) {
+export function ContactForm({
+  defaultType,
+  onDone,
+  idPrefix = 'contact',
+}: {
+  defaultType?: string
+  onDone?: () => void
+  /** prefix for field ids, so two forms on one page (inline + dialog) never share ids */
+  idPrefix?: string
+}) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, { status: 'idle' })
   const formRef = useRef<HTMLFormElement>(null)
   const successRef = useRef<HTMLDivElement>(null)
@@ -78,7 +89,7 @@ export function ContactForm({ defaultType, onDone }: { defaultType?: string; onD
     )
   }
 
-  const describedBy = (n: ContactField) => (errors[n] ? `contact-${n}-error` : undefined)
+  const describedBy = (n: ContactField) => (errors[n] ? `${idPrefix}-${n}-error` : undefined)
 
   return (
     <form
@@ -93,9 +104,9 @@ export function ContactForm({ defaultType, onDone }: { defaultType?: string; onD
     >
       <p className="font-mono text-xs text-foreground/80">{contact.requiredNote}</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="name" text="Name" error={errors.name}>
+        <Field idPrefix={idPrefix} name="name" text="Name" error={errors.name}>
           <input
-            id="contact-name"
+            id={`${idPrefix}-name`}
             name="name"
             autoComplete="name"
             defaultValue={values.name}
@@ -106,9 +117,9 @@ export function ContactForm({ defaultType, onDone }: { defaultType?: string; onD
             className={field}
           />
         </Field>
-        <Field name="email" text="Email" error={errors.email}>
+        <Field idPrefix={idPrefix} name="email" text="Email" error={errors.email}>
           <input
-            id="contact-email"
+            id={`${idPrefix}-email`}
             name="email"
             type="email"
             inputMode="email"
@@ -124,9 +135,9 @@ export function ContactForm({ defaultType, onDone }: { defaultType?: string; onD
         </Field>
       </div>
 
-      <Field name="type" text="What do you need?" error={errors.type}>
+      <Field idPrefix={idPrefix} name="type" text="What do you need?" error={errors.type}>
         <select
-          id="contact-type"
+          id={`${idPrefix}-type`}
           name="type"
           defaultValue={values.type ?? defaultType ?? ''}
           aria-required
@@ -145,9 +156,9 @@ export function ContactForm({ defaultType, onDone }: { defaultType?: string; onD
         </select>
       </Field>
 
-      <Field name="message" text="Message" error={errors.message}>
+      <Field idPrefix={idPrefix} name="message" text="Message" error={errors.message}>
         <textarea
-          id="contact-message"
+          id={`${idPrefix}-message`}
           name="message"
           rows={5}
           autoComplete="off"

@@ -18,7 +18,7 @@ export function Stack() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3">
+        <div className="reveal-group mt-12 grid gap-4 md:mt-16 md:grid-cols-3">
           {stack.columns.map((col) => (
             <Card
               key={col.title}

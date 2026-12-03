@@ -1,31 +1,88 @@
-import { faq, seo, services, site, socialLinks, stack } from '@/components/portfolio/data'
-import type { Project } from '@/components/portfolio/data'
+import {
+  aboutPage,
+  contactPage,
+  faq,
+  seo,
+  services,
+  servicesPage,
+  site,
+  socialLinks,
+  stack,
+} from '@/components/portfolio/data'
+import type { Project, Service } from '@/components/portfolio/data'
+import { serviceName } from '@/lib/services'
 import { absoluteUrl, siteUrl } from '@/lib/seo'
 
 const personId = `${siteUrl}/#person`
 const websiteId = `${siteUrl}/#website`
 
-/** Person + ProfessionalService (services and areas served) + WebSite + FAQPage for the home page. */
-export function homeStructuredData() {
+/** The one Person node for the site owner; the home page and /about both publish it under the same @id. */
+function personNode() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': personId,
+    name: site.name,
+    url: siteUrl,
+    image: absoluteUrl(site.portrait),
+    jobTitle: site.role,
+    description: seo.description,
+    email: site.email.label,
+    telephone: site.phone.label.replace(/\s+/g, ''),
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: site.location.split(',')[0].trim(),
+      addressCountry: 'LB',
+    },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: aboutPage.education.school },
+    knowsLanguage: aboutPage.languages,
+    sameAs: socialLinks.map((l) => l.href),
+    knowsAbout: stack.columns.flatMap((c) => c.tags),
+  }
+}
+
+/** ProfilePage about the site owner, plus breadcrumbs, for /about. */
+export function aboutStructuredData() {
   return [
     {
       '@context': 'https://schema.org',
-      '@type': 'Person',
-      '@id': personId,
-      name: site.name,
-      url: siteUrl,
-      image: absoluteUrl(site.portrait),
-      jobTitle: site.role,
-      description: seo.description,
-      email: site.email.label,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: site.location.split(',')[0].trim(),
-        addressCountry: 'LB',
-      },
-      sameAs: socialLinks.map((l) => l.href),
-      knowsAbout: stack.columns.flatMap((c) => c.tags),
+      '@type': 'ProfilePage',
+      name: aboutPage.seoTitle,
+      description: aboutPage.seoDescription,
+      url: absoluteUrl('/about'),
+      isPartOf: { '@id': websiteId },
+      mainEntity: personNode(),
     },
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: aboutPage.title, path: '/about' },
+    ]),
+  ]
+}
+
+/** ContactPage pointing at the site owner, plus breadcrumbs, for /contact. */
+export function contactStructuredData() {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: contactPage.seoTitle,
+      description: contactPage.seoDescription,
+      url: absoluteUrl('/contact'),
+      isPartOf: { '@id': websiteId },
+      about: { '@id': personId },
+    },
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: contactPage.title, path: '/contact' },
+    ]),
+  ]
+}
+
+/** Person + ProfessionalService (services and areas served) + WebSite + FAQPage for the home page. */
+export function homeStructuredData() {
+  return [
+    personNode(),
     {
       '@context': 'https://schema.org',
       '@type': 'ProfessionalService',
@@ -48,9 +105,11 @@ export function homeStructuredData() {
         name: services.title,
         itemListElement: services.items.map((s) => ({
           '@type': 'Offer',
+          url: absoluteUrl(`/services/${s.slug}`),
           itemOffered: {
             '@type': 'Service',
-            name: `${s.titleBefore}${s.highlight}${s.titleAfter}`.trim(),
+            '@id': serviceId(s),
+            name: serviceName(s),
             description: s.description,
             provider: { '@id': personId },
           },
@@ -120,6 +179,77 @@ export function projectsStructuredData(projects: Project[]) {
     breadcrumbs([
       { name: 'Home', path: '/' },
       { name: seo.projectsTitle, path: '/projects' },
+    ]),
+  ]
+}
+
+const serviceId = (s: Service) => `${absoluteUrl(`/services/${s.slug}`)}#service`
+
+/** The Service node for one service; the home page offers point at these same @ids. */
+function serviceNode(s: Service) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': serviceId(s),
+    name: serviceName(s),
+    serviceType: s.tag,
+    description: s.seoDescription,
+    url: absoluteUrl(`/services/${s.slug}`),
+    provider: { '@id': personId },
+    areaServed: seo.areaServed,
+    ...(s.bilingual ? { availableLanguage: ['English', 'Arabic'] } : {}),
+  }
+}
+
+/** CollectionPage listing every service, plus breadcrumbs, for /services. */
+export function servicesStructuredData() {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: servicesPage.seoTitle,
+      description: servicesPage.seoDescription,
+      url: absoluteUrl('/services'),
+      isPartOf: { '@id': websiteId },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: services.items.map((s, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: absoluteUrl(`/services/${s.slug}`),
+          name: serviceName(s),
+        })),
+      },
+    },
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: servicesPage.title, path: '/services' },
+    ]),
+  ]
+}
+
+/** Service + its FAQPage + breadcrumbs for one service page. Every FAQ answer is shown on the page. */
+export function serviceStructuredData(s: Service) {
+  const url = absoluteUrl(`/services/${s.slug}`)
+  return [
+    serviceNode(s),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      url,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      mainEntity: s.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    },
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: servicesPage.title, path: '/services' },
+      { name: serviceName(s), path: `/services/${s.slug}` },
     ]),
   ]
 }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-import { privacyPolicy } from '@/components/portfolio/data'
+import { privacyPolicy, services } from '@/components/portfolio/data'
 import { getProjects } from '@/lib/projects'
 import { absoluteUrl } from '@/lib/seo'
 
@@ -17,6 +17,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: absoluteUrl('/'), changeFrequency: 'monthly', priority: 1 },
+    { url: absoluteUrl('/about'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: absoluteUrl('/contact'), changeFrequency: 'yearly', priority: 0.6 },
+    { url: absoluteUrl('/services'), changeFrequency: 'monthly', priority: 0.8 },
+    ...services.items.map((s) => ({
+      url: absoluteUrl(`/services/${s.slug}`),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     {
       url: absoluteUrl('/projects'),
       ...(latestProjectEdit ? { lastModified: latestProjectEdit } : {}),

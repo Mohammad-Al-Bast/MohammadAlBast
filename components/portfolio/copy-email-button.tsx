@@ -6,7 +6,16 @@ import { Check, Copy } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /** Fallback for visitors without a mail app: copies the address instead of opening mailto. */
-export function CopyEmailButton({ email, className }: { email: string; className?: string }) {
+export function CopyEmailButton({
+  email,
+  className,
+  label,
+}: {
+  email: string
+  className?: string
+  /** button text; defaults to "Or copy <email>". Use a shorter one where the address is already shown. */
+  label?: string
+}) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -30,7 +39,7 @@ export function CopyEmailButton({ email, className }: { email: string; className
         )}
       >
         {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-        <span>{copied ? 'Copied to clipboard' : `Or copy ${email}`}</span>
+        <span>{copied ? 'Copied to clipboard' : (label ?? `Or copy ${email}`)}</span>
       </button>
       {/* announces the copy once; the label changing back stays silent */}
       <span role="status" className="sr-only">

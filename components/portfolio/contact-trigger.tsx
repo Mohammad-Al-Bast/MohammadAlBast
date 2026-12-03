@@ -49,6 +49,7 @@ export function ContactArrowButton({
     <button
       type="button"
       onClick={() => openContact(projectType)}
+      data-magnetic
       className={cn(buttonVariants({ variant, size: 'default' }), 'justify-between gap-4 pr-1 pl-5', className)}
       {...props}
     >

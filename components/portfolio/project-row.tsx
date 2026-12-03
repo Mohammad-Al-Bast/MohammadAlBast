@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { ViewTransition } from 'react'
 
 import { ArrowLink, GithubLink } from '@/components/primitives'
 import { Badge } from '@/components/ui/badge'
@@ -56,18 +57,21 @@ export function ProjectRow({
         </div>
       </Carousel>
 
-      <div className="flex min-h-[300px] flex-col rounded-lg bg-card p-6 md:p-8">
+      <div data-spotlight className="flex min-h-[300px] flex-col rounded-lg bg-card p-6 md:p-8">
         <div className="flex flex-wrap gap-1.5">
           {project.tags.map((t) => (
             <Badge key={t}>{t}</Badge>
           ))}
         </div>
         <div className="my-auto py-10">
-          <Heading className="text-[28px] leading-tight md:text-[32px]">
-            <Link href={href} className="hover:text-primary">
-              {project.name}
-            </Link>
-          </Heading>
+          {/* moves into the project page's heading on navigation */}
+          <ViewTransition name={`project-title-${project.slug}`} share="title-morph" default="none">
+            <Heading className="w-fit text-[28px] leading-tight md:text-[32px]">
+              <Link href={href} className="hover:text-primary">
+                {project.name}
+              </Link>
+            </Heading>
+          </ViewTransition>
           <p className="mt-3 font-mono text-sm text-foreground/80">{project.description}</p>
         </div>
         <div className="flex items-center justify-between">

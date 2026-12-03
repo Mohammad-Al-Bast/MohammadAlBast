@@ -23,7 +23,7 @@ export async function LatestProjects() {
         <div className="mt-10 flex flex-col gap-8 md:mt-12">
           <ProjectRow project={lead} priority />
           {rest.length > 0 && (
-            <div className="grid gap-2 lg:grid-cols-2">
+            <div className="reveal-group grid gap-2 lg:grid-cols-2">
               {rest.map((p) => (
                 <ProjectCard key={p.slug} project={p} />
               ))}

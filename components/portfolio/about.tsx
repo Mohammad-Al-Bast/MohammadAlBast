@@ -1,12 +1,13 @@
 import { CodeHeading } from '@/components/code-heading'
-import { GithubLink } from '@/components/primitives'
+import { ArrowLink, GithubLink } from '@/components/primitives'
+import { CountUp } from '@/components/motion/count-up'
 import { ContactButton } from './contact-trigger'
 import { Separator } from '@/components/ui/separator'
 import { FileText } from 'lucide-react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { about, contact, site } from './data'
+import { about, aboutPage, contact, site } from './data'
 import { SpotlightPortrait } from './spotlight-portrait'
 
 export function About() {
@@ -31,7 +32,9 @@ export function About() {
               {about.stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse justify-end gap-2 bg-background p-4">
                   <dt className="font-mono text-xs leading-snug text-foreground/60">{s.label}</dt>
-                  <dd className="font-sans text-[32px] leading-none text-primary tabular-nums">{s.value}</dd>
+                  <dd className="font-sans text-[32px] leading-none text-primary tabular-nums">
+                    <CountUp value={s.value} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -41,7 +44,10 @@ export function About() {
                 <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
                 {about.availability}
               </p>
-              <GithubLink href={site.github}>Follow Me on GitHub</GithubLink>
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                <ArrowLink href="/about">{aboutPage.moreLink}</ArrowLink>
+                <GithubLink href={site.github}>Follow Me on GitHub</GithubLink>
+              </div>
             </div>
           </div>
 
