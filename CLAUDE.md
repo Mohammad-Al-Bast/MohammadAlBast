@@ -61,6 +61,6 @@ The shadcn registry is not reachable from every environment; if `shadcn add` fai
 - New brand SVG icons go in `public/logos/` and are rendered via `BrandGlyph`
 - Nav links are `/#id`; section ids (`expertise`, `services`, `portfolio`, `about`, `contact`) must match `navLinks` in `data.ts`
 - All page content (copy, images, links) lives in `components/portfolio/data.ts` — edit there, not in JSX; projects live in Payload
-- Do not name past employers or clients in site copy
+- Do not name past employers in site copy. Name a client only where they agreed to it (their own case study or testimonial); case studies in Payload are named after the client's site
 - Every contact CTA opens the contact dialog; don't add raw `mailto:` buttons
 - `main` auto-deploys to production on Vercel; work on a branch and merge only when ready to ship

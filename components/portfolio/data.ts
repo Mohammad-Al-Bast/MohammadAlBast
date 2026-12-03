@@ -3,10 +3,11 @@
  * Edit content here, not in JSX.
  *
  * Copy is written from Mohammad's real background and GitHub work.
- * Do not name past employers or clients in the copy.
+ * Do not name past employers in the copy. Name a client only where they agreed to it
+ * (their own case study or testimonial).
  *
- * Projects are placeholders here — they will come from a database / CMS.
- * Entries marked `// PLACEHOLDER` still need real content.
+ * Projects live in Payload CMS; the `projects` below are local placeholders, shown only when
+ * DATABASE_URL is unset. Entries marked `// PLACEHOLDER` are dummy content.
  */
 
 export const site = {
@@ -158,7 +159,7 @@ export const hero = {
 	},
 	// Shown by the terminal `now` command. Keep to one or two short lines and update them each month.
 	now: [
-		"Building this portfolio on Next.js and Payload CMS",
+		"Adding case studies to this portfolio (Next.js + Payload CMS)",
 		"Webflow catalog sites with structured CMS collections",
 		"Taking new freelance and agency projects",
 	],
@@ -495,14 +496,8 @@ export const about = {
 	],
 };
 
-/**
- * PLACEHOLDER — no real testimonials yet. `enabled: false` hides the section
- * so invented quotes never go live. Add real ones (or load them from the CMS)
- * and flip it to true.
- */
-// Keep this false until the three items below are replaced with real, permitted quotes.
-// Real testimonials only. One shows as a single card; two or more become a slider.
-// `role` is the person's title without a company name (see the rule above about employers and clients).
+// Real, permitted testimonials only; `enabled: false` hides the section. One shows as a single card; two or more become a slider.
+// `role` is the person's title without a company name (see the rule at the top of this file).
 // `image` is an optional photo in /public (e.g. "/images/testimonials/name.jpg"); empty shows their initial.
 export const testimonials = {
 	enabled: true,
